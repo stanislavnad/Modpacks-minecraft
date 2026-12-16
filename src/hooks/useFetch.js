@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { setupMockServer } from '../services/mockServer';
-
-setupMockServer();
+import { getAuthToken } from '../utils/authStorage';
 
 /**
  * Користувацький хук для отримання (GET) та відправки (POST/PUT/DELETE) даних через fetch
@@ -12,23 +10,29 @@ export function useFetch(initialUrl = null, { immediate = true } = {}) {
   const [error, setError] = useState(null);
 
   const request = useCallback(async (url, options = {}) => {
-    const { updateData = true, ...fetchOptions } = options;
-    setLoading(true);
-    setError(null);
+    const { updateData = true, silent = false, ...fetchOptions } = options;
+    if (!silent) {
+      setLoading(true);
+      setError(null);
+    }
 
     try {
+      const token = getAuthToken();
       const response = await fetch(url, {
+        credentials: 'include',
+        ...fetchOptions,
         headers: {
           'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           ...(fetchOptions.headers || {}),
         },
-        ...fetchOptions,
       });
 
       const result = await response.json().catch(() => null);
 
       if (!response.ok) {
-        const message = result?.message || `Помилка запиту (${response.status})`;
+        const message =
+          result?.message || `Помилка запиту (${response.status})`;
         throw new Error(message);
       }
 
@@ -37,11 +41,16 @@ export function useFetch(initialUrl = null, { immediate = true } = {}) {
       }
       return result;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Невідома помилка мережі';
-      setError(message);
+      const message =
+        err instanceof Error ? err.message : 'Невідома помилка мережі';
+      if (!silent) {
+        setError(message);
+      }
       throw err;
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -84,9 +93,16 @@ export function useFetch(initialUrl = null, { immediate = true } = {}) {
   );
 
   useEffect(() => {
-    if (initialUrl && immediate) {
-      get(initialUrl).catch(() => {});
-    }
+    if (!initialUrl || !immediate) return undefined;
+    let active = true;
+    Promise.resolve().then(() => {
+      if (active) {
+        get(initialUrl).catch(() => {});
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [initialUrl, immediate, get]);
 
   return {

@@ -17,4 +17,3 @@ function Badge({ children, variant = 'accent', active = false, ...props }) {
 }
 
 export default Badge;
-

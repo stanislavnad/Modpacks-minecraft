@@ -6,7 +6,10 @@ import HomePage from './pages/HomePage/HomePage';
 import MyModpacksPage from './pages/MyModpacksPage/MyModpacksPage';
 
 function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, initializing } = useAuth();
+  if (initializing) {
+    return null;
+  }
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }

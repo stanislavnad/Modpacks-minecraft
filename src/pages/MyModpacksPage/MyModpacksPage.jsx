@@ -5,6 +5,7 @@ import ModpackCard from '../../components/modpacks/ModpackCard';
 import ModpackFilters from '../../components/modpacks/ModpackFilters';
 import Button from '../../components/ui/Button';
 import { useModpacks } from '../../hooks/useModpacks';
+import { getAuthToken } from '../../utils/authStorage';
 import styles from './MyModpacksPage.module.css';
 
 function MyModpacksPage() {
@@ -28,8 +29,7 @@ function MyModpacksPage() {
       const matchesLoader =
         activeLoader === 'all' ||
         pack.loader.toLowerCase() === activeLoader.toLowerCase();
-      const matchesSearch =
-        !query || pack.title.toLowerCase().includes(query);
+      const matchesSearch = !query || pack.title.toLowerCase().includes(query);
       return matchesLoader && matchesSearch;
     });
   }, [modpacks, searchQuery, activeLoader]);
@@ -43,8 +43,37 @@ function MyModpacksPage() {
     }
   };
 
-  const handleDownload = (title) => {
-    showToast(`Підготовлено архів «${title}.zip» до завантаження`);
+  const handleDownload = async (pack) => {
+    try {
+      const token = getAuthToken();
+      const response = await fetch(`/api/modpacks/${pack.id}/download`, {
+        credentials: 'include',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => null);
+        throw new Error(errData?.message || 'Не вдалося завантажити архів');
+      }
+
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = `${pack.title}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+
+      showToast(`Архів «${pack.title}.zip» завантажено`);
+      return true;
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : 'Не вдалося завантажити архів',
+      );
+      return false;
+    }
   };
 
   return (
@@ -101,7 +130,7 @@ function MyModpacksPage() {
                 updatedAt={pack.updatedAt}
                 onEdit={() => navigate(`/builder?id=${pack.id}`)}
                 onDelete={() => handleDelete(pack)}
-                onDownload={handleDownload}
+                onDownload={() => handleDownload(pack)}
               />
             ))}
           </section>

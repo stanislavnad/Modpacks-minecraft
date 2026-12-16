@@ -40,4 +40,3 @@ function Select({ label, options = [], defaultValue, ...props }) {
 }
 
 export default Select;
-

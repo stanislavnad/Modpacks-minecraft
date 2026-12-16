@@ -16,14 +16,23 @@ function ModpackCard({
   onDownload,
 }) {
   const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
 
-  const handleDownloadClick = () => {
+  const handleDownloadClick = async () => {
     if (downloading) return;
     setDownloading(true);
-    onDownload?.(title);
-    setTimeout(() => {
+    setDownloaded(false);
+    try {
+      const ok = await onDownload?.();
+      if (ok !== false) {
+        setDownloaded(true);
+        setTimeout(() => {
+          setDownloaded(false);
+        }, 1800);
+      }
+    } finally {
       setDownloading(false);
-    }, 1800);
+    }
   };
 
   return (
@@ -58,8 +67,13 @@ function ModpackCard({
           size="md"
           className={styles.downloadBtn}
           onClick={handleDownloadClick}
+          disabled={downloading}
         >
-          {downloading ? 'Архів готовий ✓' : 'Завантажити .zip'}
+          {downloading
+            ? 'Підготовка .zip...'
+            : downloaded
+              ? 'Архів готовий ✓'
+              : 'Завантажити .zip'}
         </Button>
         <IconButton label="Редагувати збірку" onClick={onEdit}>
           <svg
@@ -76,11 +90,7 @@ function ModpackCard({
             <path d="m15 5 4 4" />
           </svg>
         </IconButton>
-        <IconButton
-          variant="danger"
-          label="Видалити збірку"
-          onClick={onDelete}
-        >
+        <IconButton variant="danger" label="Видалити збірку" onClick={onDelete}>
           <svg
             width="15"
             height="15"

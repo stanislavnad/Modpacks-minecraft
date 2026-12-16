@@ -11,4 +11,3 @@ function FeatureCard({ icon, title, description }) {
 }
 
 export default FeatureCard;
-

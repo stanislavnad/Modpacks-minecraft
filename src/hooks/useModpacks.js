@@ -31,7 +31,9 @@ export function useModpacks({ immediate = true } = {}) {
   const createModpack = useCallback(
     async (modpackData) => {
       const created = await post('/api/modpacks', modpackData);
-      setModpacks((prev) => (Array.isArray(prev) ? [created, ...prev] : [created]));
+      setModpacks((prev) =>
+        Array.isArray(prev) ? [created, ...prev] : [created],
+      );
       return created;
     },
     [post, setModpacks],
