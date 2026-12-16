@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Badge from '../ui/Badge';
 import Button from '../ui/Button';
 import IconButton from '../ui/IconButton';
@@ -11,7 +12,29 @@ function ModpackCard({
   size,
   updatedAt,
   onEdit,
+  onDelete,
+  onDownload,
 }) {
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  const handleDownloadClick = async () => {
+    if (downloading) return;
+    setDownloading(true);
+    setDownloaded(false);
+    try {
+      const ok = await onDownload?.();
+      if (ok !== false) {
+        setDownloaded(true);
+        setTimeout(() => {
+          setDownloaded(false);
+        }, 1800);
+      }
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <article className={styles.card}>
       <div className={styles.header}>
@@ -39,8 +62,18 @@ function ModpackCard({
       </div>
 
       <div className={styles.actions}>
-        <Button variant="primary" size="md" className={styles.downloadBtn}>
-          Завантажити .zip
+        <Button
+          variant="primary"
+          size="md"
+          className={styles.downloadBtn}
+          onClick={handleDownloadClick}
+          disabled={downloading}
+        >
+          {downloading
+            ? 'Підготовка .zip...'
+            : downloaded
+              ? 'Архів готовий ✓'
+              : 'Завантажити .zip'}
         </Button>
         <IconButton label="Редагувати збірку" onClick={onEdit}>
           <svg
@@ -57,7 +90,7 @@ function ModpackCard({
             <path d="m15 5 4 4" />
           </svg>
         </IconButton>
-        <IconButton variant="danger" label="Видалити збірку">
+        <IconButton variant="danger" label="Видалити збірку" onClick={onDelete}>
           <svg
             width="15"
             height="15"

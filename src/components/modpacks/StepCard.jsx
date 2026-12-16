@@ -11,4 +11,3 @@ function StepCard({ stepNumber, title, description }) {
 }
 
 export default StepCard;
-

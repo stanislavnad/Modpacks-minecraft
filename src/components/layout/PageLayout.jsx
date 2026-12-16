@@ -13,4 +13,3 @@ function PageLayout({ activePage = 'home', children }) {
 }
 
 export default PageLayout;
-

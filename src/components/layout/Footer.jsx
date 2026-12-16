@@ -8,7 +8,7 @@ function Footer() {
           Платформа для швидкого створення та експорту модпаків Minecraft
         </p>
         <a
-          href="https://github.com"
+          href="https://github.com/stanislavnad/Modpacks-minecraft"
           target="_blank"
           rel="noreferrer"
           className={styles.link}
@@ -21,4 +21,3 @@ function Footer() {
 }
 
 export default Footer;
-

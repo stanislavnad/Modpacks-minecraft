@@ -14,4 +14,3 @@ function AuthPage({ mode = 'login' }) {
 }
 
 export default AuthPage;
-
